@@ -426,7 +426,25 @@ def create_aeb_hud(packer, bus, disabled):
   return packer.make_can_msg("MEB_AWV_01", bus, values)
 
 
-def create_radar_objects(packer, bus):
-  # create empty dummy signal
+RADAR_OBJECT_SLOTS = ("Same_Lane_01", "Left_Lane_01", "Right_Lane_01", "Same_Lane_02", "Left_Lane_02", "Right_Lane_02")
+
+
+def create_radar_objects(packer, bus, objects=None):
+  # The cluster draws the cars around us from this message. Without objects it
+  # stays empty, as before. objects is a flat list of six (objectId, dRel,
+  # yRel positive left, vRel) slots in the order above; an objectId of 0 is an
+  # empty slot. Unknown_02 is 2 in every stock frame recorded.
   values = {}
+  if objects is not None and len(objects) == 4 * len(RADAR_OBJECT_SLOTS):
+    values["Unknown_02"] = 2
+    for i, name in enumerate(RADAR_OBJECT_SLOTS):
+      oid, d, y, v = objects[4 * i:4 * i + 4]
+      if int(oid) == 0:
+        continue
+      values.update({
+        f"{name}_ObjectID": int(oid),
+        f"{name}_Long_Distance": d,
+        f"{name}_Lat_Distance": y,
+        f"{name}_Rel_Velo": v,
+      })
   return packer.make_can_msg("Strukturen_01", bus, values)

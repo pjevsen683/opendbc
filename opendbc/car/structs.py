@@ -200,6 +200,7 @@ class CarControlIC:
   cruiseSpeedLimitPredReactToCurves: bool = auto_field()
   hudLeadFollowTime: float = auto_field()
   hudLeadDistance: float = auto_field()
+  hudObjects: list[float] = auto_field()  # six (objectId, dRel, yRel, vRel) slots for the cluster
 
 
 @auto_dataclass
