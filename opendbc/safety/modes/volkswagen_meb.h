@@ -159,8 +159,11 @@ static safety_config volkswagen_meb_init(uint16_t param) {
                                                         {MSG_KLR_01, 0, 8, .check_relay = false}, {MSG_KLR_01, 2, 8, .check_relay = true},
                                                         {MSG_GRA_ACC_01, 2, 8, .check_relay = false}, {MSG_LDW_02, 0, 8, .check_relay = true}};
   
+  // With the radar left running, openpilot fills Strukturen_01 for the cluster in place of the radar's,
+  // which stops updating once openpilot controls longitudinal.
   static const CanMsg VOLKSWAGEN_MEB_LONG_TX_MSGS[] = {
 	VW_MEB_LONG_TX_MSGS
+	{MSG_MEB_DISTANCE_01, 0, 64, .check_relay = true},
   };
 
   static const CanMsg VOLKSWAGEN_MEB_LONG_NO_RADAR_TX_MSGS[] = {
