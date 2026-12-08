@@ -240,8 +240,11 @@ class CarController(CarControllerBase, IntelligentCruiseButtonManagementInterfac
         if self.frame % self.CCP.AEB_HUD_STEP == 0:
           can_sends.append(self.CCS.create_aeb_hud(self.packer_pt, self.CAN.pt, self.radar_disabled_warning_timer < 600)) # AEB HUD (5 Hz), show deactivation for several seconds
 
-        if self.frame % 4 == 0:
-          can_sends.append(self.CCS.create_radar_objects(self.packer_pt, self.CAN.pt, CC_IC.hudObjects or None)) # Radar Objects (25 Hz)
+    # Radar objects for the cluster (25 Hz). With the radar left on (gateway installs) its own copy
+    # freezes under openpilot long and the panda no longer forwards it, so send ours either way.
+    if (self.CP.flags & (VolkswagenFlags.MEB | VolkswagenFlags.MQB_EVO) and self.CP.openpilotLongitudinalControl
+        and not CS.out_ic.radarDisableFailed and self.frame % 4 == 0):
+      can_sends.append(self.CCS.create_radar_objects(self.packer_pt, self.CAN.pt, CC_IC.hudObjects or None))
 
     # **** HUD Controls ***************************************************** #
 
