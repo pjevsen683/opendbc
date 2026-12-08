@@ -1,7 +1,7 @@
 from opendbc.can import CANPacker
 from opendbc.car import Bus
 from opendbc.car.volkswagen import mebcan
-from opendbc.car.volkswagen.values import CAR, DBC
+from opendbc.car.volkswagen.values import CAR, DBC, VolkswagenFlags
 
 
 def bits(x, start, n):
@@ -40,3 +40,30 @@ def test_objects_land_in_their_slots_like_the_stock_radar_sends_them():
   assert slots[2][0] == 0 and slots[3][0] == 0 and slots[4][0] == 0
   # Unknown_02 is 2 in every stock frame recorded.
   assert bits(x, 52, 2) == 2
+
+
+def sent_addresses(fingerprint, steps=20):
+  from opendbc.car import structs
+  from opendbc.car.volkswagen.interface import CarInterface
+  fps = {b: dict(fingerprint.get(b, {})) for b in range(7)}
+  args = (CAR.CUPRA_TAVASCAN_MK1, fps, [])
+  CP = CarInterface.get_params(*args, alpha_long=True, is_release=False, docs=False)
+  CP_SP = CarInterface.get_params_sp(CP, *args, alpha_long=True, is_release_sp=False, docs=False)
+  CP_IC = CarInterface.get_params_ic(CP, *args, alpha_long=True, is_release_sp=False, docs=False)
+  ci = CarInterface(CP, CP_SP, CP_IC)
+  CC = structs.CarControl()
+  CC.enabled = CC.latActive = CC.longActive = True
+  CC = CC.as_reader()
+  out = set()
+  for i in range(steps):
+    ci.update([])
+    _, sends = ci.apply(CC, structs.CarControlSP(), structs.CarControlIC(), int(i * 1e7))
+    out |= {(s[0], s[2]) for s in sends}
+  return CP, out
+
+
+def test_gateway_install_sends_the_cluster_objects_with_the_radar_left_on():
+  # A gateway install: QFK_01 on bus 1, the radar's Strukturen_01 seen on bus 0.
+  CP, sent = sent_addresses({0: {0x24F: 64}, 1: {0x13D: 32}})
+  assert CP.openpilotLongitudinalControl and not CP.flags & VolkswagenFlags.DISABLE_RADAR
+  assert (0x24F, 0) in sent
