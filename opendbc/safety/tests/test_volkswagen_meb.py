@@ -37,6 +37,8 @@ MSG_MOTOR_14   = 0x3BE
 MSG_EA_01      = 0x1A4
 MSG_EA_02      = 0x1F0
 MSG_MEB_ACC_01 = MSG_ACC_19
+# Strukturen_01: the cars around us for the cluster, filled by openpilot under long control
+MSG_STRUKTUREN_01 = 0x24F
 
 
 class TestVolkswagenMebSafetyBase(common.CarSafetyTest, common.CurvatureSteeringSafetyTest):
@@ -307,10 +309,10 @@ class TestVolkswagenMebLongSafety(TestVolkswagenMebSafetyBase):
 
   TX_MSGS = [[MSG_HCA_03, 0], [MSG_LDW_02, 0],
              [MSG_MEB_ACC_01, 0], [MSG_ACC_18, 0], [MSG_TA_01, 0],
-             [MSG_EA_01, 0], [MSG_EA_02, 0], [MSG_KLR_01, 0], [MSG_KLR_01, 2]]
+             [MSG_EA_01, 0], [MSG_EA_02, 0], [MSG_KLR_01, 0], [MSG_KLR_01, 2], [MSG_STRUKTUREN_01, 0]]
   FWD_BLACKLISTED_ADDRS = {0: [MSG_KLR_01],
-                           2: [MSG_HCA_03, MSG_LDW_02, MSG_EA_02, MSG_MEB_ACC_01, MSG_ACC_18, MSG_TA_01]}
-  RELAY_MALFUNCTION_ADDRS = {0: (MSG_HCA_03, MSG_LDW_02, MSG_EA_02, MSG_TA_01, MSG_MEB_ACC_01, MSG_ACC_18),
+                           2: [MSG_HCA_03, MSG_LDW_02, MSG_EA_02, MSG_MEB_ACC_01, MSG_ACC_18, MSG_TA_01, MSG_STRUKTUREN_01]}
+  RELAY_MALFUNCTION_ADDRS = {0: (MSG_HCA_03, MSG_LDW_02, MSG_EA_02, MSG_TA_01, MSG_MEB_ACC_01, MSG_ACC_18, MSG_STRUKTUREN_01),
                              2: (MSG_KLR_01,)}
 
   ACCEL_OVERRIDE = 0
