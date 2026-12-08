@@ -244,7 +244,7 @@ class CarController(CarControllerBase, IntelligentCruiseButtonManagementInterfac
     # freezes under openpilot long and the panda no longer forwards it, so send ours either way.
     if (self.CP.flags & (VolkswagenFlags.MEB | VolkswagenFlags.MQB_EVO) and self.CP.openpilotLongitudinalControl
         and not CS.out_ic.radarDisableFailed and self.frame % 4 == 0):
-      can_sends.append(self.CCS.create_radar_objects(self.packer_pt, self.CAN.pt, CC_IC.hudObjects or None))
+      can_sends.append(self.CCS.create_radar_objects(self.packer_pt, self.CAN.pt, CC_IC.hudObjects or None, self.frame // 4))
 
     # **** HUD Controls ***************************************************** #
 

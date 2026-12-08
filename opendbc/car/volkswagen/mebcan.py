@@ -429,14 +429,24 @@ def create_aeb_hud(packer, bus, disabled):
 RADAR_OBJECT_SLOTS = ("Same_Lane_01", "Left_Lane_01", "Right_Lane_01", "Same_Lane_02", "Left_Lane_02", "Right_Lane_02")
 
 
-def create_radar_objects(packer, bus, objects=None):
+# Unknown_03 as the stock radar steps through it, one value per frame (2026-12-06 drive). The three
+# groups near 91, 112 and 133 are evenly spaced, perhaps our lane and the lanes either side.
+RADAR_LANE_CYCLE = (93, 134, 112, 90, 131, 114, 92, 133, 111)
+# Unknown_04..08 as the stock radar most often held them while it showed cars.
+RADAR_LANE_FIELDS = {"Unknown_04": -1, "Unknown_05": -1, "Unknown_06": 4, "Unknown_07": 1, "Unknown_08": 1}
+
+
+def create_radar_objects(packer, bus, objects=None, idx=0):
   # The cluster draws the cars around us from this message. Without objects it
   # stays empty, as before. objects is a flat list of six (objectId, dRel,
   # yRel positive left, vRel) slots in the order above; an objectId of 0 is an
-  # empty slot. Unknown_02 is 2 in every stock frame recorded.
+  # empty slot. Unknown_02 is 2 in every stock frame recorded. idx counts frames
+  # for the Unknown_03 cycle.
   values = {}
   if objects is not None and len(objects) == 4 * len(RADAR_OBJECT_SLOTS):
     values["Unknown_02"] = 2
+    values["Unknown_03"] = RADAR_LANE_CYCLE[idx % len(RADAR_LANE_CYCLE)]
+    values.update(RADAR_LANE_FIELDS)
     for i, name in enumerate(RADAR_OBJECT_SLOTS):
       oid, d, y, v = objects[4 * i:4 * i + 4]
       if int(oid) == 0:
