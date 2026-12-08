@@ -67,3 +67,18 @@ def test_gateway_install_sends_the_cluster_objects_with_the_radar_left_on():
   CP, sent = sent_addresses({0: {0x24F: 64}, 1: {0x13D: 32}})
   assert CP.openpilotLongitudinalControl and not CP.flags & VolkswagenFlags.DISABLE_RADAR
   assert (0x24F, 0) in sent
+
+
+def test_with_objects_the_lane_fields_follow_the_stock_radar():
+  # The stock radar never leaves Unknown_03..08 at zero while it shows cars: Unknown_03 steps through a
+  # nine-frame cycle and Unknown_04..08 hold small values. Copy what it sent on a stock drive.
+  objects = [0.0] * 24
+  objects[0:4] = [5, 42.0, 0.3, -1.5]
+  seen = []
+  for idx in range(9):
+    _, data, _ = mebcan.create_radar_objects(PACKER, 0, objects, idx)
+    x, _ = decode(data)
+    seen.append(bits(x, 54, 10))
+    assert (bits(x, 256, 8), bits(x, 264, 6), bits(x, 270, 6), bits(x, 277, 6), bits(x, 284, 6)) == (127, 14, 4, 1, 1)
+  assert seen == list(mebcan.RADAR_LANE_CYCLE)
+  assert len(set(seen)) == 9
